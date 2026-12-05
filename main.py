@@ -23,12 +23,13 @@ def load_line() -> str:
 
 def main() -> None:
     line = load_line()
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.txt"
-    target.write_text(line, encoding="utf-8")
+    out_path = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt")
+    os.makedirs(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(line)
     # Round-trip check: what the grader reads must be exactly the line.
-    assert target.read_text(encoding="utf-8") == line, "entry.txt round-trip mismatch"
+    with open(out_path, encoding="utf-8") as f:
+        assert f.read() == line, "entry.txt round-trip mismatch"
     print(line)
 
 
